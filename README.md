@@ -14,7 +14,7 @@ A Unity platform for embodied AI in VR: a voice-to-voice LLM agent with OpenAI R
 
 ## What it does
 
-- **Talks.** You speak and the agent answers, in real time, the way people do. There is no button to press and no wake word. The system hears when you begin and when you are done, the reply streams back as natural speech, and you can interupt whenever you like, as in any conversation.
+- **Talks.** You speak and the agent answers, in real time, the way people do. There is no button to press and no wake word. The system hears when you begin and when you are done, the reply streams back as natural speech, and you can interrupt whenever you like, as in any conversation.
 - **Moves while it talks.** The agent also responds with body language (movement) based on the conversation context. It nods when it agrees, shakes its head when it does not, opens its hands to explain, waves, or pauses to think... The language model chooses from a large library of conversational movements, and it can line up several of them in one reply.
 - **Facial animation.** The mouth moves with every sound. While the agent speaks, its voice is analysed frame by frame via OVRLipSync and shapes lips, teeth, and tongue. The eyes can also blink.
 - **Movement transformation.** Movement modulation system is also implemented to the conversational dyad. A share of one body's movement can be laid over the other in real time. The agent can take on some of your movement, and your avatar can take on some of the agent's. See "How it works" section for details. 
@@ -46,30 +46,69 @@ How it is built, how modes are switched without jumps, and how to add a topic or
 
 ## Quick start
 
-### On a desktop, without a headset
+The agent is made to be met in VR: you stand in front of it with a Meta Quest 3 and talk. Play it from the Unity Editor over Link, or build the All-in-One app onto the headset. A desktop mode without a headset is optional, for a first look and for development.
 
-1. Install **Unity 6000.4.4f1** with Unity Hub.
+### 1. Get the project
+
+1. Install **Unity 6000.4.4f1** with Unity Hub. For a build onto the headset, add **Android Build Support** with OpenJDK and the Android SDK and NDK tools.
 2. `git clone https://github.com/JiahaoLiu5/embodied-ai-agent-vr.git` (about 290 MB of files).
 3. In Unity Hub choose **Add project from disk**, select the folder, and open it. The first import takes several minutes.
-4. Open `Assets/For Demo/Scenes/AllInOne.unity` and press **Play**. Without a headset the Console may show OpenXR messages; the scene continues.
-5. Go through the start panel with the mouse. On the page **Movement** choose a mode and press **2** to wave or **3**, **4**, **5** to raise one or both arms. Hold the right mouse button to look around, and press **V** to see yourself and the agent from the side (and again to return). On the last page press **Start without conversation**. No API key is needed up to here.
 
-The menu command **Embodied Agent > All-in-One > Build for Windows** makes a desktop program.
+### 2. Add your OpenAI key
 
-### In VR
+The conversation runs on the OpenAI Realtime API with your own key. Avatars, gestures, and movement transformation work without it. Never commit the key, and never enter it in a scene: it would be stored inside a build, and the build commands stop when a key field is filled.
 
-1. Switch the build target to Android. OpenXR with **Meta Quest Support** is already on in this repository.
-2. Run the menu command **Embodied Agent > All-in-One > Build for Quest (APK)**, then `adb install -r Builds/EmbodiedAgent-AllInOne.apk`. Or press **Play** with the headset linked to the PC.
-3. Point at a panel with a controller and press the trigger. Hands-free conversation needs no button; push to talk is **A** on the right controller. Settings, permissions, and troubleshooting: [docs/VR_SETUP.md](docs/VR_SETUP.md).
+- **In the Editor**, over Link or on a desktop: set the environment variable `OPENAI_API_KEY` and restart Unity Hub and the Editor, or save the key in a text file named `openai_api_key.txt` next to the `Assets` folder (the file is git-ignored).
+- **In the app on the headset**: copy the same file onto the headset after you install the app, in step 4.
 
-### Add an API key to talk
+### 3. Play over Link
 
-Use your own OpenAI key. Never commit it, and never enter it in a scene.
+The headset on a PC, without a build.
 
-- **Desktop**: set the environment variable `OPENAI_API_KEY` and restart Unity Hub and the Editor, or save the key in a file named `openai_api_key.txt` next to the `Assets` folder (the file is git-ignored).
-- **Headset**: start the app once, run `adb push openai_api_key.txt /sdcard/Android/data/com.jiahaoliu.embodiedaiagentvr.allinone/files/`, then press **How to add a key** and **Check again** in the app.
+1. Keep the Windows platform. A fresh clone opens on it; after a build for Android, switch back in **File > Build Profiles**.
+2. Install the Meta Horizon Link app (formerly Meta Quest Link) on the PC, connect the headset with a Link cable or Air Link, and in the app's settings, under *OpenXR Runtime*, set Meta Horizon Link as active.
+3. The app records from the first microphone that Unity lists, which may be the PC's. To use the headset's, select `RealtimeAPI > Audio` in the scene and enter its full name as Unity lists it, for example `Headset Microphone (Oculus Virtual Audio Device)`, in **Microphone Device Name**. If the name does not match, the Console says so and the first microphone is used.
+4. Open `Assets/For Demo/Scenes/AllInOne.unity`. With Link running and the headset on, press **Play**. If the headset does not show the scene within 5 s, the desktop version runs until you stop it; then press **Play** again.
 
-Put on earphones and press **Start**. Amy, the agent, greets you first. Then just speak.
+### 4. Or build it onto the headset
+
+A standalone app on the headset.
+
+1. Turn on developer mode on the headset. Connect it to the PC with USB and allow USB debugging inside the headset.
+2. **File > Build Profiles > Android > Switch Platform**. OpenXR with **Meta Quest Support** is already on in this repository.
+3. Run **Embodied Agent > All-in-One > Build for Quest (APK)**, then install the app:
+
+   ```sh
+   adb install -r Builds/EmbodiedAgent-AllInOne.apk
+   ```
+
+   Run `adb` in the project folder. It comes with Unity's Android module: *Edit > Preferences > External Tools* shows the Android SDK folder, and `adb` is in its `platform-tools` subfolder.
+4. In the headset, open the library, choose *Unknown sources*, and start **Embodied AI Agent All-in-One** once, so that its data folder exists. Allow the microphone.
+5. Copy the key file onto the headset:
+
+   ```sh
+   adb push openai_api_key.txt /sdcard/Android/data/com.jiahaoliu.embodiedaiagentvr.allinone/files/
+   ```
+
+6. In the app press **How to add a key**, then **Check again**.
+
+### 5. In the headset
+
+1. Point at a panel with a controller and press the trigger. Choose your avatar, a movement transformation and its strength, and free conversation or a full session.
+2. Put on earphones. There is no echo cancellation, and without them the agent can hear itself.
+3. Press **Start**. In free conversation Amy, the agent, greets you first; then just speak, no button needed. A full session begins with narration and a warm-up and tells you when to talk. For push to talk, choose it on the side panel of the free conversation, then hold **A** on the right controller while you speak.
+
+Settings, permissions, and troubleshooting: [docs/VR_SETUP.md](docs/VR_SETUP.md).
+
+### Optional: on a desktop, without a headset
+
+For a first look, or to work on the project without a headset.
+
+1. Open `Assets/For Demo/Scenes/AllInOne.unity` and press **Play** with no headset connected. The Console may show OpenXR messages; the scene continues.
+2. Go through the start panel with the mouse. On the page **Movement** choose a mode and press **2** to wave or **3**, **4**, **5** to raise one or both arms. Hold the right mouse button to look around, and press **V** to see yourself and the agent from the side (and again to return). On the last page press **Start without conversation**. No API key is needed up to here.
+3. To talk, add the key for the Editor (step 2), wear earphones, and press **Start**.
+
+With the Windows platform active, **Embodied Agent > All-in-One > Build for Windows** writes `Builds/AllInOne-Windows/EmbodiedAgent-AllInOne.exe`. It opens in the headset when Link is running, and on the desktop otherwise. It reads the key from `OPENAI_API_KEY` or from `openai_api_key.txt` next to the program; delete that file before you share the folder.
 
 ## How it works
 
@@ -98,7 +137,7 @@ Each body has a motion layer of its own: your avatar follows your head and hands
 | Mode | Whose movement changes | What is laid on top |
 | --- | --- | --- |
 | **Independent** | nobody's | Nothing. Both bodies move on their own. |
-| **Leading** | your avatar's | A share of the agent's movement. The agent leads, your avatar's movements are slight modulated to go along with the agent's. |
+| **Leading** | your avatar's | A share of the agent's movement. The agent leads, your avatar's movements are slightly modulated to go along with the agent's. |
 | **Mimicry** | the agent's | A share of your movement. The agent subtly moves like you though it retains most of its movements. |
 | **Noise** | your avatar's | A share of recorded movement that is unrelated to the conversation. Your avatar's movements are slightly modulated by the noise.|
 
