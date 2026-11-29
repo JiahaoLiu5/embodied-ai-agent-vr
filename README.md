@@ -14,11 +14,11 @@ A Unity platform for embodied AI in VR: a voice-to-voice LLM agent with OpenAI R
 
 ## What it does
 
-- **Talks.** You speak and the agent answers, in real time, the way people do. There is no button to press and no wake word. The system hears when you begin and when you are done, the reply streams back as natural speech, and you can cut in whenever you like, as in any conversation.
-- **Moves while it talks.** The agent responds to the situation with its body. It nods when it agrees, shakes its head when it does not, opens its hands to explain, waves, or pauses to think. The language model chooses from a large library of conversational movements what fits the moment, and it can line up several of them in one reply, so that the body follows the train of thought.
-- **Facial animation.** The mouth moves with every sound. While the agent speaks, its voice is analysed frame by frame and shapes lips, teeth, and tongue. The eyes blink.
-- **Movement transformation.** This is what is new here: movement modulation inside a conversational agent. A share of one body's movement can be laid over the other, live. The agent can take on some of your movement, and your avatar can take on some of the agent's.
-- **Made to be reused.** Six user avatars, four movement modes, free conversation or a guided session, and an All-in-One scene in which everything can be chosen inside VR.
+- **Talks.** You speak and the agent answers, in real time, the way people do. There is no button to press and no wake word. The system hears when you begin and when you are done, the reply streams back as natural speech, and you can interupt whenever you like, as in any conversation.
+- **Moves while it talks.** The agent also responds with body language (movement) based on the conversation context. It nods when it agrees, shakes its head when it does not, opens its hands to explain, waves, or pauses to think... The language model chooses from a large library of conversational movements, and it can line up several of them in one reply.
+- **Facial animation.** The mouth moves with every sound. While the agent speaks, its voice is analysed frame by frame via OVRLipSync and shapes lips, teeth, and tongue. The eyes can also blink.
+- **Movement transformation.** Movement modulation system is also implemented to the conversational dyad. A share of one body's movement can be laid over the other in real time. The agent can take on some of your movement, and your avatar can take on some of the agent's. See "How it works" section for details. 
+- **Made to be reused.** Six user avatars, four movement modulation modes, free conversation or a guided session, and an All-in-One scene in which everything can be chosen inside VR.
 
 ## All-in-One
 
@@ -26,7 +26,7 @@ One scene brings the platform together. Build it to a headset once, or press **P
 
 | You choose | Options, default in bold |
 | --- | --- |
-| Avatar | One of six; your own body and a figure that moves like your reflection change at once |
+| Avatar | One of six; You choose your own body that would represent you |
 | Movement | **Independent**, Leading, Mimicry, Noise |
 | Strength | 0 to 100 percent, **30 percent** |
 | Experience | **Free conversation**, or a full session with narration, boards, a warm-up, preparation time, and a timed conversation |
@@ -98,9 +98,9 @@ Each body has a motion layer of its own: your avatar follows your head and hands
 | Mode | Whose movement changes | What is laid on top |
 | --- | --- | --- |
 | **Independent** | nobody's | Nothing. Both bodies move on their own. |
-| **Leading** | your avatar's | A share of the agent's movement. The agent leads, your avatar goes along. |
-| **Mimicry** | the agent's | A share of your movement, mirrored. The agent subtly moves like you. |
-| **Noise** | your avatar's | A share of recorded movement that is unrelated to the conversation. |
+| **Leading** | your avatar's | A share of the agent's movement. The agent leads, your avatar's movements are slight modulated to go along with the agent's. |
+| **Mimicry** | the agent's | A share of your movement. The agent subtly moves like you though it retains most of its movements. |
+| **Noise** | your avatar's | A share of recorded movement that is unrelated to the conversation. Your avatar's movements are slightly modulated by the noise.|
 
 ![The same two poses in the four modes](docs/media/all-in-one-modes.jpg)
 
@@ -200,18 +200,15 @@ Nothing is sent before you connect. Connecting sends the prompt and the gesture 
 
 ## Known limits
 
-- **Testing.** All checks were made on a desktop. In the Unity Editor the 25 automated tests of the All-in-One scene pass, and the other demo scenes were played for some seconds without errors. The conversation was checked with the OpenAI service in three short runs with synthesized speech. The agent's voice began about 1.4 to 2.3 s after a turn had ended. The APK was built but not installed. **Nothing was run on a headset for this release**: frame rate, memory, readability, controllers, microphone, and key file are unverified there.
-- There is no echo cancellation. Without earphones the agent can hear itself.
-- The voice detection measures energy. Loud noise can start a turn, and very quiet speech can be missed. Your speech is sent when your turn ends, not while you speak.
+- There is no echo cancellation. If you are running on a desktop, without earphones the agent may hear itself.
+- The voice detection measures energy. Loud noise can start a turn, but if there is a long pause when you speak, the agent may step in early. 
 - The model is told to choose movements with every answer, but this is not enforced. Without a tool call the agent speaks without gestures.
-- Captions show what the agent and the narration say, and those of the agent can change a little early or late. The user's speech is not transcribed.
 - Single user, controllers only: no networking, no finger tracking, no gaze control.
-- Movement transformation adds one to three frames to the smoothing and expects an unrotated `Modulation` object.
 - On macOS and iOS, lip sync needs Meta's own package.
 
 ## Credits
 
-Designed and built by Jiahao Liu (Cornell University, Virtual Embodiment Lab), in collaboration with Eyal Ofek (University of Birmingham). The Realtime client is based on [OpenAI-Realtime-API-for-Unity](https://github.com/mapluisch/OpenAI-Realtime-API-for-Unity) by Martin Pluisch (MIT). More projects: <https://jiahaoliu5.github.io/projects/>.
+Designed and built by Jiahao Liu (Cornell University, Virtual Embodiment Lab), under the guidance of Andrea Stevenson Won (Cornell University) and Eyal Ofek (University of Birmingham). The Realtime client is based on [OpenAI-Realtime-API-for-Unity](https://github.com/mapluisch/OpenAI-Realtime-API-for-Unity) by Martin Pluisch (MIT). More projects: <https://jiahaoliu5.github.io/projects/>.
 
 ## Licence and third-party assets
 
